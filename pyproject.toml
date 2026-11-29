@@ -4,16 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "degrees"
-version = "0.6.3rc1"
+version = "0.6.3"
 authors = [
     { name="ArcticChar", email="snake830@vip.163.com" }
 ]
 description = "A python library for degree calculations and conversions."
 readme = "README-PyPI.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 classifiers = [
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",

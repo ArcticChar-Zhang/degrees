@@ -1,4 +1,4 @@
-# degrees V0.6.3rc1(Haven't Changed)
+# degrees V0.6.3
 # Back to PyPI: click [here](https://pypi.org/project/degrees/)
 # Contents
 * [Introduction](#introduction)
@@ -202,8 +202,8 @@ print(a.to_complex(2 ** 0.5))  # about (1+1j)
 ## _degrees_.arg(x: complex)
    - Return argument(a Degree object), also known as the phase angle, of a complex number.
 ## _degrees_.set_north(n: Degree | int | float, /, warn: bool = True)
-   - Set north to n, east to (n + 90), south to (n + 180), west to (n + 270).
-   Never Use \"NORTH=Degree(xxx)\".
+   - Set `north` to n, `east` to (n + 90), `south` to (n + 180), `west` to (n + 270).
+   Never Use \"north=Degree(xxx)\".
    > [!WARNING]
    > **Changed in version 0.5.1:** This function now raises a `RuntimeWarning` because 
    > it is not thread-safe. You had better use the context manager `safe_set_north`.
@@ -252,9 +252,9 @@ print(a.to_complex(2 ** 0.5))  # about (1+1j)
    |      `FULL_ANGLE`, `TWO_PI`      |     `Degree(360)`     |
    
    > [!NOTE]
-   > You can use the function `set_north` and the context manager `safe_set_north` to set the constant `NORTH`,
-   > then `EAST = (NORTH+90°) % 360°`, `SOUTH = (NORTH+180°) % 360°`, `WEST = (NORTH+270°) % 360°`.
-   > Never use `degrees.NORTH = xxx` because `EAST`, `SOUTH` and `WEST` will **NOT** change.
+   > `north`, `east`, `south` and `west` are the variables of '`NORTH`, `EAST`, `SOUTH` and `WEST`' respectively. $\color{green}{\text{Added in version 0.6.3.}}$
+   > You can use the function `set_north` and the context manager `safe_set_north` to set the variable `north`, `east`, `south` and `west`.
+   > Never use `degrees.north = xxx` because `east`, `south` and `west` will **NOT** change.
    > [!TIP]
    > **Added the constants in the table above in version 0.5.0.**
 ## _degrees_.\_\_author\_\_
@@ -275,9 +275,8 @@ functions. Here is the input types and return types of these functions:<br>
      (`forward_trigonometric_function` and `inverse_trigonometric_function` are referred to the functions in the table,
      and these two functions do not exist. Do not use them.)
 # Changelog
-   1. Added `NormalizedDegree` class.
-   2. Slightly changed the `__hash__` method of `Degree` class to be compatible with the `int` and `float` types.
-   3. Slightly changed the methods for calculations of `Degree` class to be compatible with the `NormalizedDegree` types.
+   1. Added `north`, `east`, `south` and `west`.
+   2. Now it no longer supports Python 3.10.
 # Older versions
 > Looking for the source code and a README for an older version?<br>
 > Click [here](https://github.com/ArcticChar-Zhang/degrees/commits/main/) for V0.4.1+(include V0.4.1), next click the
