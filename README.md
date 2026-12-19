@@ -1,4 +1,4 @@
-# degrees V0.6.3
+# degrees V0.7.0a1
 # Back to PyPI: click [here](https://pypi.org/project/degrees/)
 # Contents
 * [Introduction](#introduction)
@@ -275,8 +275,8 @@ functions. Here is the input types and return types of these functions:<br>
      (`forward_trigonometric_function` and `inverse_trigonometric_function` are referred to the functions in the table,
      and these two functions do not exist. Do not use them.)
 # Changelog
-   1. Added `north`, `east`, `south` and `west`.
-   2. Now it no longer supports Python 3.10.
+   1. Rewrote the `__init__` method of `Degree` class for faster and more accurate calculation; temporarily not useable.
+   2. Slightly changed the project overview on PyPI.
 # Older versions
 > Looking for the source code and a README for an older version?<br>
 > Click [here](https://github.com/ArcticChar-Zhang/degrees/commits/main/) for V0.4.1+(include V0.4.1), next click the

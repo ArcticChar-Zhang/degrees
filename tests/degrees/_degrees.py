@@ -26,64 +26,58 @@ MINUTE = '\u2032'
 SECOND = '\u2033'
 
 class Degree:
-    """Degree main class.
-    NOTE: calculation results based on Degree object may be truncated."""
-    __slots__ = ('_tts', '_s', '_d', '_m', '_si')
+    """Degree main class."""
+    __slots__ = ('_ttu', '_s', '_d', '_m', '_si')
     __match_args__ = ('dms',)
 
     @overload
-    def __init__(self, degree: int = 0, minute: int = 0, second: int = 0) -> None: ...
+    def __init__(self, degree: int = 0, minute: int = 0, second: int = 0, micro: int | float = 0) -> None: ...
     @overload
     def __init__(self, degree: float) -> None: ...
     @overload
     def __init__(self, degree: 'Degree') -> None: ...
     def __init__(self, degree: int | float | 'Degree' = 0,
                  minute: int = 0,
-                 second: int = 0) -> None:
-        """Create a degree object"""
-        if not isinstance(degree, (int, float, Degree)):  # type: ignore
-            # invalid type
-            raise TypeError("invalid type")
-        if degree == 0 and minute == 0:
+                 second: int = 0,
+                 micro: int | float = 0) -> None:
+        """Create a degree object.
+        Argument \"micro\" is optional and used for more accurate calculation (0.000001 second)"""
+        _mic: int = micro if isinstance(micro, int) else int(micro * 1000000)
+        if not (degree or minute or second):
             # for +-*/%, // and so on
-            if not isinstance(second, int) or not isinstance(minute, int):  # type: ignore
-                raise TypeError("invalid type")
-            object.__setattr__(self, '_tts', second)
+            object.__setattr__(self, '_ttu', _mic)
             return
         if isinstance(degree, float):
             # Degree(xxx.xxx)
-            if second != 0 or not isinstance(second, int) or minute != 0 or not isinstance(minute, int):  # type: ignore
+            if second:
                 raise TypeError("if the type of degree is float, second and minute must be 0")
-            object.__setattr__(self, '_tts', int(degree * 3600))
+            object.__setattr__(self, '_ttu', int(degree * 3600 * 1000000))
             return
         if isinstance(degree, Degree):
             # Degree(Degree(xxx))
-            if second != 0 or not isinstance(second, int) or minute != 0 or not isinstance(minute, int):  # type: ignore
+            if second:
                 raise ValueError("if the type of degree is Degree, minute and second must be 0")
-            object.__setattr__(self, '_tts', degree.total_seconds)
+            object.__setattr__(self, '_ttu', degree.total_units)
             return
-        if isinstance(degree, int):  # type: ignore
-            # Degree(xxx)
-            if (degree != 0 and (minute < 0 or second < 0)) or\
-               not isinstance(second, int) or not isinstance(minute, int):  # type: ignore
-                raise ValueError("if degree is not 0, minute and second must be positive integer")  # type: ignore
-            object.__setattr__(self, '_tts', abs(degree) * 3600 + abs(minute) * 60 + abs(second))
-            if degree < 0 or minute < 0 or second < 0:
-                object.__setattr__(self, '_tts', -getattr(self, '_tts'))
-            if minute != 0 and second < 0:
-                raise ValueError("if degree is 0, but minute is not, second must be positive integer")
-
-        if not isinstance(self.total_seconds, int):  # type: ignore
-            # last check for security
-            raise TypeError("unknown type")  # pragma: no cover
+# if isinstance(degree, int):
+        # Degree(xxx), to make calculations faster, this "if" stmt is deprecated
+        if (degree != 0 and (minute < 0 or second < 0)):
+            raise ValueError("if degree is not 0, minute and second must be positive integer")
+        object.__setattr__(self, '_ttu', (abs(degree) * 3600 + abs(minute) * 60 + abs(second)
+                                          * 1000000 + micro))
+        if degree < 0 or minute < 0 or second < 0:
+            object.__setattr__(self, '_ttu', -getattr(self, '_ttu'))
+        if minute != 0 and second < 0:
+            raise ValueError("if degree is 0, but minute is not, second must be positive integer")
+# endif
 
     def __abs__(self) -> 'Degree':
         """Return the absolute value of the degree object"""
-        return self.__class__(second=self.total_seconds)
+        return self.__class__(second=self.total_units)
 
     def __str__(self) -> str:
-        r: str = "" if self.total_seconds > 0 else "-"
-        if self.total_seconds == 0:
+        r: str = "" if self.total_units > 0 else "-"
+        if self.total_units == 0:
             return f"0{DEGREE}"
         if self.deg != 0 and self.sec != 0:
             return r + f"{self.deg}{DEGREE}{self.min}{MINUTE}{self.sec}{SECOND}"
@@ -114,7 +108,7 @@ class Degree:
 
     def __neg__(self) -> 'Degree':
         """Return self negated"""
-        return self.__class__(second=-self.total_seconds)
+        return self.__class__(second=-self.total_units)
 
     def __ceil__(self) -> int:
         """Return the least Integral >= x"""
@@ -146,7 +140,7 @@ class Degree:
         Return self rounded to nearest minute if ndigits is 2.
         Return self not changed if ndigits is 3.
         Otherwise, raise ValueError."""
-        tts = self.total_seconds
+        tts = self.total_units
 
         match ndigits:
             case None:
@@ -166,7 +160,7 @@ class Degree:
 
     def __float__(self) -> float:
         """Return the float form of the degree object"""
-        number = self.total_seconds / 3600
+        number = self.total_units / 3600
         return number
 
     def __bool__(self) -> bool:
@@ -176,9 +170,9 @@ class Degree:
     def __eq__(self, other: Any) -> bool:
         """Return self is equal to other"""
         if isinstance(other, int):
-            return self.total_seconds == other * 3600
+            return self.total_units == other * 3600
         if isinstance(other, Degree):
-            return self.total_seconds == other.total_seconds
+            return self.total_units == other.total_units
         if isinstance(other, float):
             return _isclose(self, other)
         return float(self) == other
@@ -186,9 +180,9 @@ class Degree:
     def __gt__(self, other: int | float | 'Degree') -> bool:
         """Return self is strictly greater than other"""
         if isinstance(other, Degree):
-            return self.total_seconds > other.total_seconds
+            return self.total_units > other.total_units
         if isinstance(other, int):
-            return self.total_seconds > other * 3600
+            return self.total_units > other * 3600
         if isinstance(other, float):  # type: ignore
             return float(self) > other
         raise TypeError("invalid type")
@@ -212,7 +206,7 @@ class Degree:
     def __add__(self, other: int | float | 'Degree') -> 'Degree':
         """Return the sum of self and other"""
         oth: Degree = Degree(other)
-        ttsec: int = self.total_seconds + oth.total_seconds
+        ttsec: int = self.total_units + oth.total_units
         return self.__class__(second=ttsec)
 
     def __radd__(self, other: int | float | 'Degree') -> 'Degree':
@@ -230,7 +224,7 @@ class Degree:
     def __mul__(self, other: int | float) -> 'Degree':
         """Return the product of self and other"""
         if isinstance(other, (int, float)):  # type: ignore
-            tts = int(self.total_seconds * other)
+            tts = int(self.total_units * other)
             return self.__class__(second=tts)
         raise TypeError("invalid type")
 
@@ -247,10 +241,10 @@ class Degree:
         if other == 0:
             raise ZeroDivisionError("division by zero")
         if isinstance(other, (int, float)):
-            tts = int(self.total_seconds // other)
+            tts = int(self.total_units // other)
             return self.__class__(second=tts)  # type: ignore
-        sts = self.total_seconds
-        ots = other.total_seconds
+        sts = self.total_units
+        ots = other.total_units
         return sts / ots
 
     @overload
@@ -264,16 +258,16 @@ class Degree:
         if isinstance(other, (int, float)):
             res = int(self.deg * self.sign // other)
             return self.__class__(res)
-        sts = self.total_seconds
-        ots = other.total_seconds
+        sts = self.total_units
+        ots = other.total_units
         return sts // ots
 
     def __mod__(self, other: 'Degree') -> 'Degree':
         """Return the remainder of 'self / other'"""
         if other == Degree(0):
             raise ZeroDivisionError("modulo by zero")
-        sts = self.total_seconds
-        ots = other.total_seconds
+        sts = self.total_units
+        ots = other.total_units
         # noinspection PyTypeChecker
         return self.__class__(second=sts % ots)  # type: ignore
 
@@ -290,41 +284,41 @@ class Degree:
     @classmethod
     def _construct(cls, tts: int) -> object:
         obj = cls.__new__(cls)
-        object.__setattr__(obj, '_tts', tts)
+        object.__setattr__(obj, '_ttu', tts)
         return obj
 
     def __reduce__(self) -> tuple[Callable[[int], object], tuple[int]]:
         return (
             self._construct,
-            (self.total_seconds,)
+            (self.total_units,)
         )
 
     @property
     def deg(self) -> int:
         """Return the total number of degrees"""
         if not hasattr(self, '_d'):
-            object.__setattr__(self, '_d', abs(self.total_seconds) // 3600)
+            object.__setattr__(self, '_d', abs(self.total_units) // 3600)
         return getattr(self, '_d')
 
     @property
     def min(self) -> int:
         """Return the total number of minutes"""
         if not hasattr(self, '_m'):
-            object.__setattr__(self, '_m', abs(self.total_seconds) % 3600 // 60)
+            object.__setattr__(self, '_m', abs(self.total_units) % 3600 // 60)
         return getattr(self, '_m')
 
     @property
     def sec(self) -> int:
         """Return the total number of seconds"""
         if not hasattr(self, '_s'):
-            object.__setattr__(self, '_s', abs(self.total_seconds) % 60)
+            object.__setattr__(self, '_s', abs(self.total_units) % 60)
         return getattr(self, '_s')
 
     @property
     def sign(self) -> int:
         """Return the sign of the degree"""
         if not hasattr(self, '_si'):
-            _ = self.total_seconds
+            _ = self.total_units
             if _ > 0:
                 a = 1
             elif _ < 0:
@@ -335,9 +329,9 @@ class Degree:
         return getattr(self, '_si')
 
     @property
-    def total_seconds(self) -> int:
+    def total_units(self) -> int:
         """Return the total number of seconds"""
-        assert isinstance(_ := getattr(self, '_tts'), int)
+        assert isinstance(_ := getattr(self, '_ttu'), int)
         return _
 
     @classmethod
@@ -395,7 +389,7 @@ class Degree:
 
     def as_integer_ratio(self) -> tuple[int, int]:
         """Return the degree object as a ratio of two integers"""
-        tts = self.total_seconds
+        tts = self.total_units
         if tts == 0:
             return 0, 1
         gcd = _gcd(tts, 3600)
@@ -491,11 +485,11 @@ def _assert(x: _T, klass: Any, err: type[Exception] = TypeError, msg: str = 'inv
 
 def normalize(x: Degree, /, origin: int | float | Degree = 0) -> Degree:
     """Normalize angle x to range [origin, origin + 360)."""
-    tts = x.total_seconds
+    tts = x.total_units
     norms = tts % 1_296_000
     return Degree(second=norms) + origin
 
-degree2radian: Callable[[Degree], int | float] = lambda x: _radians(x.total_seconds / 3600)
+degree2radian: Callable[[Degree], int | float] = lambda x: _radians(x.total_units / 3600)
 radian2degree: Callable[[int | float], Degree] = lambda x: Degree(_degrees(x))
 arg: Callable[[int | float | complex], Degree] = lambda x: radian2degree(_phase(x))
 

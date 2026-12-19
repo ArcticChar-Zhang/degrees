@@ -1,4 +1,4 @@
-# The document is moved to [here](https://github.com/ArcticChar-Zhang/degrees)(GitHub).
+# The document is moved to [here](https://github.com/ArcticChar-Zhang/degrees)(github.com/ArcticChar-Zhang/degrees).
 
 # Installing
 | Python version | Windows                                      | macOS / Linux                       |
