@@ -410,10 +410,11 @@ class NormalizedDegree(Degree):
     def __init__(self, degree: 'Degree') -> None: ...
     def __init__(self, degree: int | float | 'Degree' = 0,
                  minute: int = 0,
-                 second: int = 0) -> None:
+                 second: int = 0,
+                 micro: int | float = 0) -> None:
         super().__init__(
             normalize(
-                Degree(degree, minute, second) # pyright: ignore[reportArgumentType]
+                Degree(degree, minute, second, micro) # pyright: ignore[reportArgumentType]
             )
         )
 
@@ -486,7 +487,7 @@ def _assert(x: _T, klass: Any, err: type[Exception] = TypeError, msg: str = 'inv
 def normalize(x: Degree, /, origin: int | float | Degree = 0) -> Degree:
     """Normalize angle x to range [origin, origin + 360)."""
     tts = x.total_units
-    norms = tts % 1_296_000
+    norms = tts % 1_296_000_000000
     return Degree(second=norms) + origin
 
 degree2radian: Callable[[Degree], int | float] = lambda x: _radians(x.total_units / 3600)

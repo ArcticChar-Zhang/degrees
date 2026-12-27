@@ -1,4 +1,4 @@
-# degrees V0.7.0a1
+# degrees V0.7.0a2
 # Back to PyPI: click [here](https://pypi.org/project/degrees/)
 # Contents
 * [Introduction](#introduction)
@@ -275,7 +275,7 @@ functions. Here is the input types and return types of these functions:<br>
      (`forward_trigonometric_function` and `inverse_trigonometric_function` are referred to the functions in the table,
      and these two functions do not exist. Do not use them.)
 # Changelog
-   1. Rewrote the `__init__` method of `Degree` class for faster and more accurate calculation; temporarily not useable.
+   1. Rewrote the `__init__` method of `Degree` and `NormalizedDegree` class for faster and more accurate calculation; temporarily not useable.
    2. Slightly changed the project overview on PyPI.
 # Older versions
 > Looking for the source code and a README for an older version?<br>
