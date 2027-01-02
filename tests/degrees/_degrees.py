@@ -41,8 +41,8 @@ class Degree:
                  second: int = 0,
                  micro: int | float = 0) -> None:
         """Create a degree object.
-        Argument \"micro\" is optional and used for more accurate calculation (0.000001 second)"""
-        _mic: int = micro if isinstance(micro, int) else int(micro * 1000000)
+        Argument \"micro\" is optional and used for more accurate calculation (0.01 second)"""
+        _mic: int = micro if isinstance(micro, int) else int(micro * 100)
         if not (degree or minute or second):
             # for +-*/%, // and so on
             object.__setattr__(self, '_ttu', _mic)
@@ -51,7 +51,7 @@ class Degree:
             # Degree(xxx.xxx)
             if second:
                 raise TypeError("if the type of degree is float, second and minute must be 0")
-            object.__setattr__(self, '_ttu', int(degree * 3600 * 1000000))
+            object.__setattr__(self, '_ttu', int(degree * 360000))
             return
         if isinstance(degree, Degree):
             # Degree(Degree(xxx))
@@ -64,7 +64,7 @@ class Degree:
         if (degree != 0 and (minute < 0 or second < 0)):
             raise ValueError("if degree is not 0, minute and second must be positive integer")
         object.__setattr__(self, '_ttu', (abs(degree) * 3600 + abs(minute) * 60 + abs(second)
-                                          * 1000000 + micro))
+                                          * 100 + micro))
         if degree < 0 or minute < 0 or second < 0:
             object.__setattr__(self, '_ttu', -getattr(self, '_ttu'))
         if minute != 0 and second < 0:
@@ -77,16 +77,18 @@ class Degree:
 
     def __str__(self) -> str:
         r: str = "" if self.total_units > 0 else "-"
-        if self.total_units == 0:
+        if not self.total_units:
             return f"0{DEGREE}"
-        if self.deg != 0 and self.sec != 0:
-            return r + f"{self.deg}{DEGREE}{self.min}{MINUTE}{self.sec}{SECOND}"
-        if self.deg != 0:
+        if self.deg and self.cs:
+            return r + f"{self.deg}{DEGREE}{self.min}{MINUTE}{self.sec}{SECOND}{self.cs}"
+        if self.deg:
             r += f"{self.deg}{DEGREE}"
-        if self.min != 0:
+        if self.min:
             r += f"{self.min}{MINUTE}"
-        if self.sec != 0:
+        if self.sec:
             r += f'{self.sec}{SECOND}'
+        if self.cs:
+            r += f'{self.cs}'
         return r
 
     __str__.__doc__ = \
@@ -96,11 +98,12 @@ class Degree:
         Degree(1, 3, 5) -> 1{DEGREE}3{MINUTE}5{SECOND}
         Degree(1, 0, 5) -> 1{DEGREE}0{MINUTE}5{SECOND}
         Degree(1, 3) -> 1{DEGREE}3{MINUTE}
+        Degree(-1, 2, 3, 4) -> -1{DEGREE}2{MINUTE}3{SECOND}4
         ..."""
 
     def __repr__(self) -> str:
         """return the repr form of the degree object"""
-        return "degrees.Degree" + str(self.dms)
+        return "degrees.Degree" + str(self.dmsu)
 
     def __pos__(self) -> 'Degree':
         """Return self unchanged"""
@@ -297,22 +300,29 @@ class Degree:
     def deg(self) -> int:
         """Return the total number of degrees"""
         if not hasattr(self, '_d'):
-            object.__setattr__(self, '_d', abs(self.total_units) // 3600)
+            object.__setattr__(self, '_d', abs(self.total_units) // 360000)
         return getattr(self, '_d')
 
     @property
     def min(self) -> int:
         """Return the total number of minutes"""
         if not hasattr(self, '_m'):
-            object.__setattr__(self, '_m', abs(self.total_units) % 3600 // 60)
+            object.__setattr__(self, '_m', abs(self.total_units) % 360000 // 6000)
         return getattr(self, '_m')
 
     @property
     def sec(self) -> int:
         """Return the total number of seconds"""
         if not hasattr(self, '_s'):
-            object.__setattr__(self, '_s', abs(self.total_units) % 60)
+            object.__setattr__(self, '_s', abs(self.total_units) % 6000 // 100)
         return getattr(self, '_s')
+
+    @property
+    def cs(self) -> int:
+        """Return the total number of microseconds"""
+        if not hasattr(self, '_u'):
+            object.__setattr__(self, '_u', abs(self.total_units) % 100)
+        return getattr(self, '_u')
 
     @property
     def sign(self) -> int:
@@ -377,6 +387,14 @@ class Degree:
             elif s > 0:
                 s = -s
         return d, m, s
+
+    @property
+    def dmsu(self) -> tuple[int, int, int, int]:
+        _dms = self.dms
+        if _dms == (0, 0, 0):
+            __u = self.cs
+            return (0, 0, 0, __u if self.sign > 0 else -__u)
+        return _dms + (self.cs,)
 
     def to_complex(self, r: int | float) -> complex:
         if r < 0:
